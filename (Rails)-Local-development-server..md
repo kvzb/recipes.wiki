@@ -108,4 +108,65 @@ Next, symlink this file to the `sites-enabled` sibling directory.
 
 Restart nginx.
 
+### dnsmasq
+
+Next, we'll add a redirection rule in dnsmasq's config file: `/usr/local/etc/dnsmasq.conf`.
+
+`address=/.test/127.0.0.1`
+
+This will instruct it to redirect traffic to any .test domain to localhost. Restart dnsmasq after.
+
+### Rails configuration
+
+Your application development environment should generally use the chosen domain where `localhost:3000` is the default, and https protocol everywhere. 
+
+Specifically: 
+
+```
+Rails.application.routes.default_url_options = {
+      protocol: 'https',
+      host: '[your-app].test'
+    }
+```
+
+For Rails 6+:
+
+```
+config.hosts << '[your-app].test'
+```
+
+### ActionCable configuration
+
+in `config/environments/development.rb`:
+
+```
+config.action_cable.url = "wss://[your-app].test/cable"
+config.action_cable.allowed_request_origins = %w(https://[your-app].test)
+```
+
+Use the same host where you initialize Cable in your front-end.
+
+### Webpacker
+
+This configuration relies on a recently released version (v4.1.0) of Webpacker. It makes the same assumptions as the nginx configuration above.
+
+in `config/webpacker.yml`, under `development` :
+
+```
+dev_server:
+  https:
+    key: '[your-app].test-key.pem'
+    cert: '[your-app].test.pem'
+  host: localhost
+  port: 3035
+  public: [your-app].test
+  inline: true
+  overlay: true
+  compress: true
+  disable_host_check: true
+  use_local_ip: false
+  quiet: false
+  headers:
+    'Access-Control-Allow-Origin': '*'
+```
 
