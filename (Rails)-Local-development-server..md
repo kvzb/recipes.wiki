@@ -170,3 +170,14 @@ dev_server:
     'Access-Control-Allow-Origin': '*'
 ```
 
+### Hivemind / Overmind
+
+If your app doesn't already use one, create a `Procfile` at the root of your application directory. Below is an example, replace accordingly with your own dependencies.
+
+```
+web: bin/rails s puma
+jobs: bundle exec sidekiq -t 10
+assets: bin/webpack-dev-server
+```
+
+You can then start the application with `overmind start`. At this point, you should have a fully secure development server running (app server and webpack dev server).
