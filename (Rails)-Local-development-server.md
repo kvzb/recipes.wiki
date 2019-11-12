@@ -35,7 +35,7 @@ upstream [your-app] {
   server 127.0.0.1:3000;
 }
 
-upstream webpack_dev_server {
+upstream [your-app]_webpack_dev_server {
   server 127.0.0.1:3035;
 }
 
@@ -61,6 +61,7 @@ server {
 
   location @app {
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto https;
     proxy_set_header Host $http_host;
     proxy_redirect off;
     proxy_read_timeout 300s;
@@ -74,7 +75,7 @@ server {
     proxy_set_header Upgrade $http_upgrade;
     proxy_set_header Connection "upgrade";
     proxy_set_header Host $host;
-    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-Proto https;
     proxy_set_header X-Real-IP $remote_addr;
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_pass_request_headers on;
@@ -85,12 +86,12 @@ server {
   }
 
   location /sockjs-node {
-    proxy_pass https://webpack_dev_server;
+    proxy_pass https://[your-app]_webpack_dev_server;
     proxy_http_version 1.1;
     proxy_set_header Upgrade $http_upgrade;
     proxy_set_header Connection "upgrade";
     proxy_set_header Host $host;
-    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-Proto https;
     proxy_set_header X-Real-IP $remote_addr;
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_pass_request_headers on;
@@ -129,6 +130,10 @@ Rails.application.routes.default_url_options = {
     }
 ```
 
+```
+config.force_ssl = true
+```
+
 For Rails 6+:
 
 ```
@@ -148,7 +153,7 @@ Use the same host where you initialize Cable in your front-end.
 
 ### Webpacker
 
-This configuration relies on a recently released version (v4.1.0) of Webpacker. It makes the same assumptions as the nginx configuration above.
+This configuration relies on a recently released version (v4.2.0) of Webpacker. It makes the same assumptions as the nginx configuration above.
 
 in `config/webpacker.yml`, under `development` :
 
