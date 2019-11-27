@@ -192,7 +192,7 @@ Next, we'll add a redirection rule in dnsmasq's config file: `/usr/local/etc/dns
 
 This will instruct it to redirect traffic to any .test domain to localhost. Restart dnsmasq after.
 
-Next create a resolver file: `sudo touch /etc/resolvers/test`. In this file, paste the following: `nameserver 127.0.0.1`. 
+Next create a resolver file: `sudo touch /etc/resolver/test`. In this file, paste the following: `nameserver 127.0.0.1`. 
 
 You might need to restart your computer after this step.
 
